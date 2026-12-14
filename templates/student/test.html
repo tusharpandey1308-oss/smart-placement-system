@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Attempting Test: {{ category.name }} - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <!-- Sticky Header with Timer, Live Progress & Quick Stats -->
+    <div class="test-header-bar">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-primary">{{ category.name }}</span>
+                {% if topic %}
+                    <span class="badge bg-secondary">{{ topic.name }}</span>
+                {% else %}
+                    <span class="badge bg-info text-dark">Comprehensive Test</span>
+                {% endif %}
+                <h5 class="fw-bold mb-0 ms-1">Skill Assessment</h5>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+                <!-- Answered Counter -->
+                <div class="text-muted small">
+                    Answered: <strong id="answered-count" class="text-teal fs-6">0</strong> / {{ total_questions }}
+                </div>
+
+                <!-- Countdown Timer -->
+                <div id="timer-badge" class="timer-badge">
+                    <i class="bi bi-clock-history"></i>
+                    <span id="timer-display">--:--</span>
+                </div>
+
+                <!-- Submit Button (triggers modal) -->
+                <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#submitModal">
+                    <i class="bi bi-check2-all me-1"></i> Submit Test
+                </button>
+            </div>
+        </div>
+        <div class="test-progress-track" title="Test completion progress">
+            <div class="test-progress-fill" id="test-progress-bar"></div>
+        </div>
+    </div>
+
+    <form id="test-form" method="POST" action="{{ url_for('student.submit_test') }}" data-total-questions="{{ total_questions }}" data-time-limit="{{ time_limit_seconds }}">
+        <!-- Mobile Question Palette Accordion (< lg viewports) -->
+        <div class="d-lg-none mb-3">
+            <div class="card-modern p-3">
+                <button class="btn btn-sm btn-outline-primary-custom w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#mobilePaletteCollapse" aria-expanded="false">
+                    <span><i class="bi bi-grid-3x3-gap me-2"></i>Question Palette ({{ total_questions }} Questions)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="collapse mt-3" id="mobilePaletteCollapse">
+                    <div class="d-flex flex-wrap">
+                        {% for q in questions %}
+                        <a href="#question-card-{{ q.id }}" class="palette-btn" data-palette-question-id="{{ q.id }}" title="Go to Question {{ loop.index }}">
+                            {{ loop.index }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Questions Column -->
+            <div class="col-lg-9">
+                {% for q in questions %}
+                <div class="question-box" id="question-card-{{ q.id }}" data-question-id="{{ q.id }}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="question-number-badge">
+                            Question {{ loop.index }} of {{ total_questions }}
+                        </span>
+                        <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none btn-clear-choice" data-question-id="{{ q.id }}">
+                            <i class="bi bi-x-circle me-1"></i> Clear Selection
+                        </button>
+                    </div>
+
+                    <!-- Question Text (supports formatted code blocks & line breaks) -->
+                    <div class="fw-semibold mb-3 text-dark" style="line-height: 1.6; font-size: 1.06rem;">
+                        {{ q.question_text | format_question }}
+                    </div>
+
+                    <!-- Four Options A, B, C, D -->
+                    <div class="options-group">
+                        <!-- Option A -->
+                        <div>
+                            <input class="option-input d-none" type="radio" name="q_{{ q.id }}" id="opt_{{ q.id }}_A" value="A">
+                            <label class="option-label" for="opt_{{ q.id }}_A">
+                                <span class="option-badge">A</span>
+                                <span>{{ q.option_a }}</span>
+                            </label>
+                        </div>
+
+                        <!-- Option B -->
+                        <div>
+                            <input class="option-input d-none" type="radio" name="q_{{ q.id }}" id="opt_{{ q.id }}_B" value="B">
+                            <label class="option-label" for="opt_{{ q.id }}_B">
+                                <span class="option-badge">B</span>
+                                <span>{{ q.option_b }}</span>
+                            </label>
+                        </div>
+
+                        <!-- Option C -->
+                        <div>
+                            <input class="option-input d-none" type="radio" name="q_{{ q.id }}" id="opt_{{ q.id }}_C" value="C">
+                            <label class="option-label" for="opt_{{ q.id }}_C">
+                                <span class="option-badge">C</span>
+                                <span>{{ q.option_c }}</span>
+                            </label>
+                        </div>
+
+                        <!-- Option D -->
+                        <div>
+                            <input class="option-input d-none" type="radio" name="q_{{ q.id }}" id="opt_{{ q.id }}_D" value="D">
+                            <label class="option-label" for="opt_{{ q.id }}_D">
+                                <span class="option-badge">D</span>
+                                <span>{{ q.option_d }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Bottom Action Card -->
+                <div class="card-modern p-4 text-center mb-4">
+                    <p class="text-muted small mb-3">
+                        Finished answering? You can review your choices using the question palette or submit your test for instant score evaluation.
+                    </p>
+                    <button type="button" class="btn btn-primary-custom btn-lg px-5" data-bs-toggle="modal" data-bs-target="#submitModal">
+                        <i class="bi bi-send-check me-2"></i> Review &amp; Submit Assessment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Palette Sidebar Column (Desktop) -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="card-modern p-3 sticky-top" style="top: 9.5rem; z-index: 90;">
+                    <h6 class="fw-bold mb-2">Question Palette</h6>
+                    <div class="d-flex align-items-center gap-3 small text-muted mb-3">
+                        <div><span class="badge bg-success rounded-circle p-1 me-1">&nbsp;</span> Answered</div>
+                        <div><span class="badge bg-light text-dark border rounded-circle p-1 me-1">&nbsp;</span> Unattempted</div>
+                    </div>
+
+                    <div class="d-flex flex-wrap">
+                        {% for q in questions %}
+                        <a href="#question-card-{{ q.id }}" class="palette-btn" id="palette-btn-{{ q.id }}" data-palette-question-id="{{ q.id }}" title="Go to Question {{ loop.index }}">
+                            {{ loop.index }}
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="my-3">
+                    <div class="small text-muted">
+                        <p class="mb-1"><i class="bi bi-shield-check text-success me-1"></i> Answers securely saved</p>
+                        <p class="mb-0"><i class="bi bi-lock-fill text-secondary me-1"></i> Correct answers verified on submit</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Confirmation Modal -->
+        <div class="modal fade" id="submitModal" tabindex="-1" aria-labelledby="submitModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-light">
+                        <h5 class="modal-title fw-bold" id="submitModalLabel">
+                            <i class="bi bi-question-circle text-primary me-2"></i> Confirm Submission
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <i class="bi bi-clipboard-check text-primary display-4 mb-3 d-block"></i>
+                        <h5 class="fw-bold">Ready to Submit Your Test?</h5>
+                        <p class="text-muted mb-3">
+                            Once submitted, your responses will be evaluated server-side and your detailed performance report with topic recommendations will be generated.
+                        </p>
+                        <div class="alert alert-warning py-2 small mb-0">
+                            Unattempted questions: <strong id="modal-unattempted-count">0</strong>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Continue Test</button>
+                        <button type="submit" id="modal-submit-btn" class="btn btn-primary-custom btn-sm px-4">
+                            Yes, Submit Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/test.js') }}"></script>
+{% endblock %}

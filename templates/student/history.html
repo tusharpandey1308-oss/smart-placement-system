@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Past Test Attempts - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                <div>
+                    <span class="section-kicker d-block mb-1">Performance Log</span>
+                    <h3 class="fw-bold mb-1">Past Test Attempts</h3>
+                    <p class="text-muted small mb-0">Track your progress and review performance over time</p>
+                </div>
+                <a href="{{ url_for('student.test_select') }}" class="btn btn-primary-custom btn-sm">
+                    <i class="bi bi-pencil-square me-1"></i> Take New Test
+                </a>
+            </div>
+
+            <div class="card-modern p-4">
+                {% if history_records %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Category</th>
+                                <th>Topic Scope</th>
+                                <th>Date &amp; Time</th>
+                                <th class="text-center">Score</th>
+                                <th class="text-center">Percentage</th>
+                                <th class="text-center">Time</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in history_records %}
+                            <tr>
+                                <td class="text-muted small">{{ loop.index }}</td>
+                                <td>
+                                    <span class="fw-semibold">
+                                        <i class="bi {{ rec.category_icon }} text-primary me-2"></i>{{ rec.category_name }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ rec.topic_name or 'Comprehensive Test' }}</span>
+                                </td>
+                                <td class="text-muted small">{{ rec.test_date }}</td>
+                                <td class="text-center fw-bold">
+                                    {{ rec.correct_answers }} / {{ rec.total_questions }}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if rec.score_percentage >= 75 %}bg-success{% elif rec.score_percentage >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} px-2 py-1">
+                                        {{ rec.score_percentage }}%
+                                    </span>
+                                </td>
+                                <td class="text-center text-muted small">
+                                    {{ rec.time_taken_seconds }}s
+                                </td>
+                                <td>
+                                    {% if rec.score_percentage >= 75 %}
+                                        <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Proficient</span>
+                                    {% elif rec.score_percentage >= 50 %}
+                                        <span class="text-warning-emphasis small fw-semibold"><i class="bi bi-dash-circle-fill me-1"></i> Average</span>
+                                    {% else %}
+                                        <span class="text-danger small fw-semibold"><i class="bi bi-arrow-repeat me-1"></i> Needs Practice</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('student.view_result', result_id=rec.id) }}" class="btn btn-sm btn-outline-primary">
+                                        View Report <i class="bi bi-chevron-right ms-1"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-journal-x fs-1 d-block mb-3 text-secondary"></i>
+                    <h5>No tests attempted yet</h5>
+                    <p class="small text-muted mb-3">Begin by attempting a test from the available Aptitude, Reasoning, or Technical modules.</p>
+                    <a href="{{ url_for('student.test_select') }}" class="btn btn-primary-custom">
+                        <i class="bi bi-play-fill me-1"></i> Start Your First Test
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

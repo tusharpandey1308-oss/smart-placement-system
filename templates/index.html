@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Placement Preparation & Skill Assessment System{% endblock %}
+
+{% block content %}
+<!-- Open Airy Ambient Hero -->
+<section class="hero-ambient text-center">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 760px;">
+            <div class="hero-pill mb-4">
+                <span class="pill-dot"></span>
+                <span>BCA Mini Project 2026 &bull; Placement Readiness Platform</span>
+            </div>
+
+            <h1 class="hero-title mb-3">
+                Master Placements with <span class="hero-title-accent">Smart Skill Assessment</span>
+            </h1>
+
+            <p class="hero-subtitle mb-4">
+                Practice timed MCQ assessments across Quantitative Aptitude, Logical Reasoning, and 8 Core Computer Science subjects with automated grading and topic-level diagnostics.
+            </p>
+
+            <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary-custom btn-lg px-4">
+                    <i class="bi bi-person-plus-fill me-2"></i> Register as Student
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary-custom btn-lg px-4">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Student / Admin Login
+                </a>
+            </div>
+
+            <div class="d-flex justify-content-center flex-wrap gap-3 gap-md-4 small text-muted pt-1">
+                <span><i class="bi bi-check2-circle text-primary me-1"></i> 86 Curated Placement MCQs</span>
+                <span><i class="bi bi-check2-circle text-primary me-1"></i> Server-Side Grading</span>
+                <span><i class="bi bi-check2-circle text-primary me-1"></i> Instant Weak-Topic Alerts</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-4">
+    <!-- Compact Viva & Demo Credentials Horizontal Bar -->
+    <section class="mb-5">
+        <div class="demo-bar d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="icon-box-soft bg-primary bg-opacity-10 text-primary" style="width: 36px; height: 36px; font-size: 1rem;">
+                    <i class="bi bi-terminal"></i>
+                </span>
+                <div>
+                    <div class="fw-bold small">Viva &amp; Demo Credentials</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Ready-to-test accounts for live evaluation</div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="cred-pill">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">Student</span>
+                    <code>student@placement.com</code>
+                    <span class="text-muted">/</span>
+                    <code>student123</code>
+                </span>
+                <span class="cred-pill">
+                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">Admin</span>
+                    <code>admin@placement.com</code>
+                    <span class="text-muted">/</span>
+                    <code>admin123</code>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3-Column Bento Grid: Assessment Modules -->
+    <section class="mb-5 pb-2" id="categories">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <span class="section-kicker d-block mb-1">Skill Domains</span>
+                <h2 class="fw-bold mb-1">Assessment Modules</h2>
+                <p class="text-muted small mb-0">Focused preparation aligned with campus recruitment tests</p>
+            </div>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary-custom">
+                Explore All Tests <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="bento-grid">
+            <!-- Aptitude -->
+            <div class="bento-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-box-soft bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-calculator"></i>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-muted border">Quantitative</span>
+                </div>
+                <h5 class="fw-bold mb-2">Quantitative Aptitude</h5>
+                <p class="text-muted small mb-3">
+                    Arithmetic speed and accuracy drills for initial screening rounds.
+                </p>
+                <ul class="list-unstyled small text-muted mb-4 d-flex flex-column gap-1">
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Time &amp; Work Efficiency</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Percentages, Profit &amp; Loss</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Speed, Time &amp; Distance</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Simple &amp; Compound Interest</li>
+                </ul>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary-custom btn-sm w-100 mt-auto">
+                    Practice Aptitude <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <!-- Reasoning -->
+            <div class="bento-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-box-soft bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-puzzle"></i>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-muted border">Analytical</span>
+                </div>
+                <h5 class="fw-bold mb-2">Logical Reasoning</h5>
+                <p class="text-muted small mb-3">
+                    Pattern deduction, analytical puzzles, and verbal logic questions.
+                </p>
+                <ul class="list-unstyled small text-muted mb-4 d-flex flex-column gap-1">
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Number &amp; Alphabet Series</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Blood Relations &amp; Family Trees</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Coding &amp; Decoding Patterns</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Syllogism &amp; Deductive Logic</li>
+                </ul>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary-custom btn-sm w-100 mt-auto">
+                    Practice Reasoning <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <!-- Technical -->
+            <div class="bento-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-box-soft bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-code-slash"></i>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-muted border">8 Core CS Subjects</span>
+                </div>
+                <h5 class="fw-bold mb-2">Technical Assessment</h5>
+                <p class="text-muted small mb-3">
+                    Conceptual, output-based, and debugging MCQs for technical rounds.
+                </p>
+                <ul class="list-unstyled small text-muted mb-4 d-flex flex-column gap-1">
+                    <li><i class="bi bi-check2 text-primary me-2"></i>DBMS &amp; Operating Systems</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Computer Networks &amp; OOPs</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>Data Structures &amp; Algorithms</li>
+                    <li><i class="bi bi-check2 text-primary me-2"></i>C Programming, Java &amp; Python</li>
+                </ul>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary-custom btn-sm w-100 mt-auto">
+                    Practice Technical <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3-Column Bento Grid: Platform Architecture -->
+    <section class="pt-2" id="features">
+        <div class="mb-4">
+            <span class="section-kicker d-block mb-1">Platform Capabilities</span>
+            <h2 class="fw-bold mb-1">Built for Real Placement Readiness</h2>
+            <p class="text-muted small mb-0">Everything needed for structured practice, evaluation, and administration</p>
+        </div>
+
+        <div class="bento-grid">
+            <div class="bento-card bento-card-span-2">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-box-soft bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-stopwatch"></i>
+                    </div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">Exam Engine</span>
+                </div>
+                <h5 class="fw-bold mb-2">Timed MCQ Environment &amp; Anti-Cheat Evaluation</h5>
+                <p class="text-muted small mb-3">
+                    Simulates real campus tests with a live countdown timer, completion progress bar, clickable question palette, and strict server-side grading—correct answers and solutions remain hidden until official submission.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                    <span class="badge rounded-pill bg-light text-muted border font-mono">60s / question</span>
+                    <span class="badge rounded-pill bg-light text-muted border font-mono">Code syntax blocks</span>
+                    <span class="badge rounded-pill bg-light text-muted border font-mono">Zero answer leak</span>
+                </div>
+            </div>
+
+            <div class="bento-card">
+                <div class="icon-box-soft bg-warning bg-opacity-10 text-warning mb-3">
+                    <i class="bi bi-lightbulb"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Rule-Based Diagnostics</h5>
+                <p class="text-muted small mb-0">
+                    Automatically computes topic-wise accuracy and flags topics scoring below 50% with direct re-practice drills and step-by-step explanations.
+                </p>
+            </div>
+
+            <div class="bento-card">
+                <div class="icon-box-soft bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Visual Progress Tracking</h5>
+                <p class="text-muted small mb-0">
+                    Interactive Chart.js accuracy breakdown and persistent test history stored cleanly in SQLite.
+                </p>
+            </div>
+
+            <div class="bento-card bento-card-span-2">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-box-soft bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-sliders"></i>
+                    </div>
+                    <span class="badge rounded-pill bg-light text-muted border">Role-Based Access</span>
+                </div>
+                <h5 class="fw-bold mb-2">Dedicated Administrator Control Panel</h5>
+                <p class="text-muted small mb-0">
+                    Protected admin workspace to add, edit, filter, search, and paginate the MCQ question bank, organize syllabus categories and topics, monitor student profiles, and inspect all submitted reports.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Result - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <!-- Header Summary Card -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10">
+            <div class="card-modern p-4 p-md-5 text-center">
+                <div class="mb-3">
+                    <span class="badge bg-primary text-uppercase px-3 py-2 fw-bold">
+                        <i class="bi {{ result.category_icon }} me-1"></i> {{ result.category_name }} Assessment
+                    </span>
+                    {% if result.topic_name %}
+                    <span class="badge bg-secondary px-3 py-2 fw-bold ms-1">
+                        {{ result.topic_name }}
+                    </span>
+                    {% endif %}
+                    {% if current_user.role == 'admin' %}
+                    <span class="badge bg-dark px-3 py-2 fw-bold ms-1">
+                        <i class="bi bi-person-fill me-1"></i> Candidate: {{ result.user_name }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Circular Score Badge -->
+                <div class="score-circle mb-3">
+                    <div class="score-value">{{ result.score_percentage }}%</div>
+                    <div class="score-label">Final Score</div>
+                </div>
+
+                <h3 class="fw-bold mb-2">
+                    {% if result.score_percentage >= 75 %}
+                        <span class="text-success"><i class="bi bi-patch-check-fill me-1"></i> Excellent Performance!</span>
+                    {% elif result.score_percentage >= 50 %}
+                        <span class="text-warning-emphasis"><i class="bi bi-hand-thumbs-up-fill me-1"></i> Good Attempt!</span>
+                    {% else %}
+                        <span class="text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Practice Needed!</span>
+                    {% endif %}
+                </h3>
+                <p class="text-muted max-w-600 mx-auto mb-4">
+                    {{ overall_feedback }}
+                </p>
+
+                <!-- Metric Grid -->
+                <div class="row g-3 justify-content-center">
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded-3 p-3 bg-light">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Total Questions</span>
+                            <h4 class="fw-bold mb-0 text-dark">{{ result.total_questions }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded-3 p-3 bg-success bg-opacity-10 border-success-subtle">
+                            <span class="text-success small fw-semibold text-uppercase d-block mb-1">Correct Answers</span>
+                            <h4 class="fw-bold mb-0 text-success">{{ result.correct_answers }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded-3 p-3 bg-danger bg-opacity-10 border-danger-subtle">
+                            <span class="text-danger small fw-semibold text-uppercase d-block mb-1">Incorrect Answers</span>
+                            <h4 class="fw-bold mb-0 text-danger">{{ result.incorrect_answers }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="border rounded-3 p-3 bg-light">
+                            <span class="text-muted small fw-semibold text-uppercase d-block mb-1">Unattempted</span>
+                            <h4 class="fw-bold mb-0 text-secondary">{{ result.unattempted }}</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-center gap-3 flex-wrap small text-muted">
+                    <div><i class="bi bi-calendar3 me-1"></i> Date: <strong>{{ result.test_date }}</strong></div>
+                    <div><i class="bi bi-clock me-1"></i> Time Taken: <strong>{{ result.time_taken_seconds }} seconds</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Targeted Rule-Based Topic Recommendations (Below 50%) -->
+    {% if recommended_topics %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10">
+            <div class="recommendation-alert shadow-sm">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="fs-3 text-danger"><i class="bi bi-exclamation-octagon-fill"></i></div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold text-danger mb-1">Actionable Practice Recommendations</h5>
+                        <p class="small text-muted mb-3">
+                            You scored <strong>under 50%</strong> in the following topics. In campus placement assessments, maintaining consistency across all sections is vital. We recommend revising the core formulas and attempting targeted drills:
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for rec in recommended_topics %}
+                            <div class="card-modern border-danger-subtle px-3 py-2 d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill bg-danger">{{ rec.score_pct }}%</span>
+                                <span class="fw-bold small">{{ rec.topic_name }}</span>
+                                <a href="{{ url_for('student.start_test', category_id=rec.category_id, topic_id=rec.topic_id) }}" class="btn btn-sm btn-outline-danger py-0 px-2 small ms-1">
+                                    <i class="bi bi-arrow-repeat me-1"></i> Practice {{ rec.topic_name }}
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Charts & Topic-wise Analysis -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10">
+            <div class="row g-4">
+                <!-- Accuracy Chart -->
+                <div class="col-md-5">
+                    <div class="card-modern p-4 h-100">
+                        <h6 class="fw-bold mb-3 text-center">Score Accuracy Breakdown</h6>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="accuracyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topic-wise Performance Chart -->
+                <div class="col-md-7">
+                    <div class="card-modern p-4 h-100">
+                        <h6 class="fw-bold mb-3">Topic-Wise Performance Comparison</h6>
+                        <div style="height: 220px; position: relative;">
+                            <canvas id="topicChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topic Breakdown Table -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-10">
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i> Topic-Wise Breakdown &amp; Analysis</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Topic</th>
+                                <th class="text-center">Questions</th>
+                                <th class="text-center">Correct</th>
+                                <th class="text-center">Score %</th>
+                                <th>Status</th>
+                                <th>Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in topic_analysis %}
+                            <tr>
+                                <td class="fw-semibold">{{ t.topic_name }}</td>
+                                <td class="text-center">{{ t.total }}</td>
+                                <td class="text-center fw-bold text-success">{{ t.correct }}</td>
+                                <td class="text-center">
+                                    <span class="fw-bold">{{ t.percentage }}%</span>
+                                </td>
+                                <td>
+                                    <span class="badge {{ t.badge_class }}">{{ t.status_text }}</span>
+                                </td>
+                                <td class="small">
+                                    {% if t.needs_practice %}
+                                        <span class="text-danger fw-semibold">
+                                            <i class="bi bi-arrow-repeat me-1"></i> Recommend practising again (< 50%)
+                                        </span>
+                                    {% else %}
+                                        <span class="text-success">
+                                            <i class="bi bi-check2-circle me-1"></i> Satisfactory performance
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question-by-Question Detailed Review -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10">
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h5 class="fw-bold mb-1"><i class="bi bi-journal-text text-primary me-2"></i> Detailed Solution Review</h5>
+                        <p class="text-muted small mb-0">Review correct answers and step-by-step reasoning for all questions</p>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    {% for item in review_items %}
+                    <div class="card-modern p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-light text-dark border">
+                                Question {{ loop.index }} &bull; {{ item.topic_name }}
+                            </span>
+                            <div>
+                                {% if item.is_correct == 1 %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Correct (+1)</span>
+                                {% elif item.selected_option is none %}
+                                    <span class="badge bg-secondary"><i class="bi bi-dash-circle me-1"></i> Unattempted (0)</span>
+                                {% else %}
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Incorrect (0)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Question -->
+                        <div class="fw-semibold text-dark mb-3" style="line-height: 1.55;">
+                            {{ item.question_text | format_question }}
+                        </div>
+
+                        <!-- Options Review -->
+                        <div class="row g-2 mb-3 small">
+                            <div class="col-md-6">
+                                <div class="p-2 border rounded-2 {% if item.correct_option == 'A' %}review-correct-box fw-bold{% elif item.selected_option == 'A' %}review-wrong-box{% else %}bg-light text-muted{% endif %}">
+                                    <strong>A.</strong> {{ item.option_a }}
+                                    {% if item.correct_option == 'A' %}<i class="bi bi-check-lg text-success ms-2"></i> (Correct Answer){% endif %}
+                                    {% if item.selected_option == 'A' and item.correct_option != 'A' %}<i class="bi bi-x-lg text-danger ms-2"></i> (Your Choice){% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 border rounded-2 {% if item.correct_option == 'B' %}review-correct-box fw-bold{% elif item.selected_option == 'B' %}review-wrong-box{% else %}bg-light text-muted{% endif %}">
+                                    <strong>B.</strong> {{ item.option_b }}
+                                    {% if item.correct_option == 'B' %}<i class="bi bi-check-lg text-success ms-2"></i> (Correct Answer){% endif %}
+                                    {% if item.selected_option == 'B' and item.correct_option != 'B' %}<i class="bi bi-x-lg text-danger ms-2"></i> (Your Choice){% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 border rounded-2 {% if item.correct_option == 'C' %}review-correct-box fw-bold{% elif item.selected_option == 'C' %}review-wrong-box{% else %}bg-light text-muted{% endif %}">
+                                    <strong>C.</strong> {{ item.option_c }}
+                                    {% if item.correct_option == 'C' %}<i class="bi bi-check-lg text-success ms-2"></i> (Correct Answer){% endif %}
+                                    {% if item.selected_option == 'C' and item.correct_option != 'C' %}<i class="bi bi-x-lg text-danger ms-2"></i> (Your Choice){% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 border rounded-2 {% if item.correct_option == 'D' %}review-correct-box fw-bold{% elif item.selected_option == 'D' %}review-wrong-box{% else %}bg-light text-muted{% endif %}">
+                                    <strong>D.</strong> {{ item.option_d }}
+                                    {% if item.correct_option == 'D' %}<i class="bi bi-check-lg text-success ms-2"></i> (Correct Answer){% endif %}
+                                    {% if item.selected_option == 'D' and item.correct_option != 'D' %}<i class="bi bi-x-lg text-danger ms-2"></i> (Your Choice){% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Explanation -->
+                        {% if item.explanation %}
+                        <div class="review-explanation">
+                            <span class="fw-bold d-block mb-1 text-primary"><i class="bi bi-info-circle me-1"></i> Explanation &amp; Solution:</span>
+                            {{ item.explanation | format_question }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10 text-center d-flex justify-content-center gap-3 flex-wrap">
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.results') }}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-arrow-left me-1"></i> Back to All Submissions
+                </a>
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary-custom px-4">
+                    <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-house me-1"></i> Back to Dashboard
+                </a>
+                <a href="{{ url_for('student.test_select') }}" class="btn btn-primary-custom px-4">
+                    <i class="bi bi-arrow-repeat me-1"></i> Attempt Another Test
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function getThemeChartOptions(theme) {
+        const isDark = theme === 'dark';
+        return {
+            textColor: isDark ? '#cbd5e1' : '#475569',
+            gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+            unattemptedColor: isDark ? '#475569' : '#cbd5e1'
+        };
+    }
+
+    let currentTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+    let themeColors = getThemeChartOptions(currentTheme);
+
+    // 1. Doughnut Chart for Accuracy
+    let accuracyChart = null;
+    const ctxAccuracy = document.getElementById('accuracyChart');
+    if (ctxAccuracy) {
+        accuracyChart = new Chart(ctxAccuracy, {
+            type: 'doughnut',
+            data: {
+                labels: ['Correct', 'Incorrect', 'Unattempted'],
+                datasets: [{
+                    data: [{{ result.correct_answers }}, {{ result.incorrect_answers }}, {{ result.unattempted }}],
+                    backgroundColor: ['#10b981', '#ef4444', themeColors.unattemptedColor],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 11 },
+                            color: themeColors.textColor
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Bar Chart for Topic Scores (using tojson to prevent HTML entity encoding e.g. & in labels)
+    let topicChart = null;
+    const ctxTopic = document.getElementById('topicChart');
+    if (ctxTopic) {
+        const topicLabels = {{ topic_analysis | map(attribute='topic_name') | list | tojson }};
+        const topicScores = {{ topic_analysis | map(attribute='percentage') | list | tojson }};
+        const bgColors = topicScores.map(score => score < 50 ? '#ef4444' : (score < 75 ? '#f59e0b' : '#10b981'));
+
+        topicChart = new Chart(ctxTopic, {
+            type: 'bar',
+            data: {
+                labels: topicLabels,
+                datasets: [{
+                    label: 'Score %',
+                    data: topicScores,
+                    backgroundColor: bgColors,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: themeColors.textColor },
+                        grid: { color: themeColors.gridColor }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: themeColors.textColor,
+                            callback: function(value) { return value + '%'; }
+                        },
+                        grid: { color: themeColors.gridColor }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+
+    // Listen for Theme Changes and update Charts dynamically
+    window.addEventListener('themeChanged', function (e) {
+        const newTheme = e.detail ? e.detail.theme : 'light';
+        const colors = getThemeChartOptions(newTheme);
+
+        if (accuracyChart) {
+            accuracyChart.data.datasets[0].backgroundColor[2] = colors.unattemptedColor;
+            if (accuracyChart.options.plugins && accuracyChart.options.plugins.legend) {
+                accuracyChart.options.plugins.legend.labels.color = colors.textColor;
+            }
+            accuracyChart.update();
+        }
+
+        if (topicChart) {
+            if (topicChart.options.scales) {
+                if (topicChart.options.scales.x) {
+                    topicChart.options.scales.x.ticks.color = colors.textColor;
+                    topicChart.options.scales.x.grid.color = colors.gridColor;
+                }
+                if (topicChart.options.scales.y) {
+                    topicChart.options.scales.y.ticks.color = colors.textColor;
+                    topicChart.options.scales.y.grid.color = colors.gridColor;
+                }
+            }
+            topicChart.update();
+        }
+    });
+});
+</script>
+{% endblock %}

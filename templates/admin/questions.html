@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Question Bank Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="section-kicker d-block mb-1">Admin Content Bank</span>
+            <h2 class="fw-bold mb-1">Question Bank</h2>
+            <p class="text-muted small mb-0">Manage MCQs across Aptitude, Reasoning, and Technical modules</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.add_question') }}" class="btn btn-primary-custom">
+                <i class="bi bi-plus-circle me-1"></i> Add New Question
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="card-modern p-3 mb-4">
+        <form method="GET" action="{{ url_for('admin.questions') }}" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <select name="category_id" class="form-select form-select-sm" onchange="this.form.topic_id.value=''; this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="topic_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Topics</option>
+                    {% for t in topics %}
+                    <option value="{{ t.id }}" {% if selected_topic == t.id|string %}selected{% endif %}>
+                        {{ t.name }}{% if not selected_category and t.category_name %} ({{ t.category_name }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search question, options, or topic..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-primary-custom flex-fill">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+                <a href="{{ url_for('admin.questions') }}" class="btn btn-sm btn-light border" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Questions Table -->
+    <div class="card-modern p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <span class="text-muted small">
+                Showing <strong>{{ questions|length }}</strong> of <strong>{{ total_count }}</strong> matching questions (Page {{ page }} of {{ total_pages }})
+            </span>
+        </div>
+
+        {% if questions %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 15%;">Category / Topic</th>
+                        <th style="width: 45%;">Question &amp; Options</th>
+                        <th style="width: 10%;" class="text-center">Answer</th>
+                        <th style="width: 25%;" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in questions %}
+                    <tr>
+                        <td class="text-muted small">{{ q.id }}</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-block mb-1">{{ q.category_name }}</span>
+                            <span class="badge bg-light text-secondary border d-block">{{ q.topic_name }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-dark mb-2" style="font-size: 0.94rem;">{{ q.question_text | format_question }}</div>
+                            <div class="row g-1 small text-muted">
+                                <div class="col-sm-6"><span class="fw-bold {% if q.correct_option == 'A' %}text-success{% endif %}">A:</span> {{ q.option_a }}</div>
+                                <div class="col-sm-6"><span class="fw-bold {% if q.correct_option == 'B' %}text-success{% endif %}">B:</span> {{ q.option_b }}</div>
+                                <div class="col-sm-6"><span class="fw-bold {% if q.correct_option == 'C' %}text-success{% endif %}">C:</span> {{ q.option_c }}</div>
+                                <div class="col-sm-6"><span class="fw-bold {% if q.correct_option == 'D' %}text-success{% endif %}">D:</span> {{ q.option_d }}</div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-success fs-6">{{ q.correct_option }}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{{ url_for('admin.edit_question', question_id=q.id) }}" class="btn btn-sm btn-outline-primary" title="Edit Question">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_question', question_id=q.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-confirm-delete" title="Delete Question">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <nav aria-label="Question pagination" class="mt-4">
+            <ul class="pagination pagination-sm justify-content-center mb-0 flex-wrap">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.questions', page=page-1, category_id=selected_category, topic_id=selected_topic, search=search_query) }}">Previous</a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.questions', page=p, category_id=selected_category, topic_id=selected_topic, search=search_query) }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.questions', page=page+1, category_id=selected_category, topic_id=selected_topic, search=search_query) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-question-circle fs-1 d-block mb-3 text-secondary"></i>
+            <h5>No questions found</h5>
+            <p class="small text-muted mb-3">Try adjusting your filter search or add a new question to the bank.</p>
+            <a href="{{ url_for('admin.add_question') }}" class="btn btn-primary-custom btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Add Question
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

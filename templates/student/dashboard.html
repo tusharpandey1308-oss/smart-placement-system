@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Header Banner -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-modern welcome-banner p-4 shadow-sm">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-circle">
+                                {{ current_user.name[:1]|upper }}
+                            </div>
+                            <div>
+                                <span class="section-kicker d-block mb-1">Student Dashboard</span>
+                                <h3 class="fw-bold mb-1">Welcome back, {{ current_user.name }}!</h3>
+                                <p class="text-muted mb-0 small">
+                                    Assess your aptitude, reasoning, and core CS technical skills to prepare for campus placement drives.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <a href="{{ url_for('student.test_select') }}" class="btn btn-primary-custom px-4 py-2">
+                            <i class="bi bi-pencil-square me-1"></i> Start New Test
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card-stat shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary me-3">
+                        <i class="bi bi-journal-check"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Tests Attempted</span>
+                        <h3 class="fw-bold mb-0">{{ total_tests }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-stat shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-success bg-opacity-10 text-success me-3">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Average Score</span>
+                        <h3 class="fw-bold mb-0 text-success">{{ avg_score }}%</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-stat shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box bg-warning bg-opacity-10 text-warning me-3">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-semibold text-uppercase">Highest Score</span>
+                        <h3 class="fw-bold mb-0 text-warning">{{ best_score }}%</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rule-Based Smart Recommendation Box (if student has weak areas < 50%) -->
+    {% if weak_topics %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-modern p-4 border-warning border-opacity-50 bg-warning bg-opacity-10 shadow-sm">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="icon-box bg-warning text-dark rounded-circle p-2 fs-4 flex-shrink-0" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-lightbulb-fill"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold text-dark mb-1">Targeted Practice Recommendations</h5>
+                        <p class="text-muted small mb-3">
+                            Based on your previous test results, your score is <strong>below 50%</strong> in the following topics. We strongly recommend practising these topics again to strengthen your placement foundation:
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for wt in weak_topics %}
+                            <div class="card-modern px-3 py-2 d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill bg-danger">{{ wt.topic_pct }}%</span>
+                                <span class="fw-semibold small">{{ wt.topic_name }} ({{ wt.category_name }})</span>
+                                <a href="{{ url_for('student.start_test', category_id=wt.category_id, topic_id=wt.topic_id) }}" class="btn btn-sm btn-outline-primary-custom py-0 px-2 ms-1 small">
+                                    Re-practice <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Assessment Categories (3 Modules: Aptitude, Reasoning, Technical) -->
+    <div class="row mb-4">
+        <div class="col-12 mb-3">
+            <h4 class="fw-bold mb-0">Available Test Categories</h4>
+            <p class="text-muted small">Select a category to practice comprehensive questions or topic-specific drills</p>
+        </div>
+
+        {% for cat in categories %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card-modern card-hover h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-box bg-primary bg-opacity-10 text-primary p-3 rounded-3 me-3 fs-3">
+                            <i class="bi {{ cat.icon }}"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ cat.name }}</h5>
+                            <span class="text-muted small">{{ cat.topic_count }} Topics &bull; {{ cat.question_count }} Questions</span>
+                        </div>
+                    </div>
+                    {% if cat.my_attempts > 0 %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        {{ cat.my_avg_score }}% avg
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    {{ cat.description }}
+                </p>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('student.start_test', category_id=cat.id) }}" class="btn btn-primary-custom">
+                        <i class="bi bi-play-fill me-1"></i> Start Comprehensive Test
+                    </a>
+                    <a href="{{ url_for('student.test_select') }}#cat-{{ cat.id }}" class="btn btn-light btn-sm text-secondary border">
+                        View Specific Topics <i class="bi bi-chevron-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Core CS Technical Subjects Quick-Launch Section -->
+    {% if technical_topics %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-modern p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-0"><i class="bi bi-cpu text-primary me-2"></i>Technical CS Subject Drills</h5>
+                        <p class="text-muted small mb-0">Jump directly into placement-level conceptual, output, and debugging MCQs by subject</p>
+                    </div>
+                    <a href="{{ url_for('student.test_select') }}" class="btn btn-sm btn-outline-primary-custom">
+                        All Assessment Topics <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+                <div class="row g-2 g-md-3">
+                    {% for sub in technical_topics %}
+                    <div class="col-xl-3 col-lg-4 col-sm-6">
+                        <a href="{{ url_for('student.start_test', category_id=sub.category_id, topic_id=sub.id) }}" class="subject-pill-card">
+                            <div>
+                                <div class="fw-semibold small">{{ sub.name }}</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">{{ sub.question_count }} MCQs</div>
+                            </div>
+                            <i class="bi bi-play-circle-fill text-primary fs-5 flex-shrink-0"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Attempts Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Recent Test Performance</h5>
+                        <p class="text-muted small mb-0">Summary of your latest attempted practice tests</p>
+                    </div>
+                    <a href="{{ url_for('student.history') }}" class="btn btn-sm btn-outline-primary-custom">
+                        View Full History <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                {% if recent_attempts %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Category</th>
+                                <th>Topic</th>
+                                <th>Date &amp; Time</th>
+                                <th>Score</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_attempts %}
+                            <tr>
+                                <td>
+                                    <span class="fw-semibold"><i class="bi {{ r.category_icon }} text-primary me-2"></i>{{ r.category_name }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ r.topic_name or 'Comprehensive' }}</span>
+                                </td>
+                                <td class="text-muted small">{{ r.test_date }}</td>
+                                <td>
+                                    <span class="fw-bold">{{ r.correct_answers }}</span> / {{ r.total_questions }}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 6px; width: 80px;">
+                                            <div class="progress-bar {% if r.score_percentage >= 75 %}bg-success{% elif r.score_percentage >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ r.score_percentage }}%"></div>
+                                        </div>
+                                        <span class="fw-bold small">{{ r.score_percentage }}%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if r.score_percentage >= 75 %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Proficient</span>
+                                    {% elif r.score_percentage >= 50 %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Average</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Needs Practice</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('student.view_result', result_id=r.id) }}" class="btn btn-sm btn-light border">
+                                        Review <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clipboard-x fs-1 d-block mb-2 text-secondary"></i>
+                    <p class="mb-2">You haven't attempted any tests yet!</p>
+                    <a href="{{ url_for('student.test_select') }}" class="btn btn-sm btn-primary-custom">
+                        Attempt Your First Test Now
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

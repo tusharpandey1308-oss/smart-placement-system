@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Question - Admin{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">{{ action }} MCQ Question</h2>
+                    <p class="text-muted small mb-0">Fill in the question details, 4 options, correct answer, and explanation</p>
+                </div>
+                <a href="{{ url_for('admin.questions') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Questions
+                </a>
+            </div>
+
+            <div class="card-modern p-4 p-md-5">
+                <form method="POST" action="{% if question %}{{ url_for('admin.edit_question', question_id=question.id) }}{% else %}{{ url_for('admin.add_question') }}{% endif %}">
+                    <!-- Category and Topic Selection -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="category_id" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="" disabled {% if not question %}selected{% endif %}>Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if question and question.category_id == cat.id %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="topic_id" class="form-label fw-semibold">Topic <span class="text-danger">*</span></label>
+                            <select class="form-select" id="topic_id" name="topic_id" required>
+                                <option value="" disabled {% if not question %}selected{% endif %}>Select Topic</option>
+                                {% for top in topics %}
+                                <option value="{{ top.id }}" data-category="{{ top.category_id }}" {% if question and question.topic_id == top.id %}selected{% endif %}>
+                                    {{ top.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="mb-4">
+                        <label for="question_text" class="form-label fw-semibold">Question Text <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="question_text" name="question_text" rows="3" placeholder="Enter the question clearly..." required>{% if question %}{{ question.question_text }}{% endif %}</textarea>
+                    </div>
+
+                    <!-- 4 Multiple Choice Options -->
+                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-list-check me-1"></i> Multiple Choice Options (4 Choices)</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold bg-light">A</span>
+                                <input type="text" class="form-control" name="option_a" value="{% if question %}{{ question.option_a }}{% endif %}" placeholder="Option A text" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold bg-light">B</span>
+                                <input type="text" class="form-control" name="option_b" value="{% if question %}{{ question.option_b }}{% endif %}" placeholder="Option B text" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold bg-light">C</span>
+                                <input type="text" class="form-control" name="option_c" value="{% if question %}{{ question.option_c }}{% endif %}" placeholder="Option C text" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text fw-bold bg-light">D</span>
+                                <input type="text" class="form-control" name="option_d" value="{% if question %}{{ question.option_d }}{% endif %}" placeholder="Option D text" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Correct Option -->
+                    <div class="mb-4">
+                        <label for="correct_option" class="form-label fw-semibold">Correct Answer <span class="text-danger">*</span></label>
+                        <select class="form-select" id="correct_option" name="correct_option" required style="max-width: 250px;">
+                            <option value="" disabled {% if not question %}selected{% endif %}>Select Option</option>
+                            <option value="A" {% if question and question.correct_option == 'A' %}selected{% endif %}>Option A</option>
+                            <option value="B" {% if question and question.correct_option == 'B' %}selected{% endif %}>Option B</option>
+                            <option value="C" {% if question and question.correct_option == 'C' %}selected{% endif %}>Option C</option>
+                            <option value="D" {% if question and question.correct_option == 'D' %}selected{% endif %}>Option D</option>
+                        </select>
+                    </div>
+
+                    <!-- Step-by-Step Explanation -->
+                    <div class="mb-4">
+                        <label for="explanation" class="form-label fw-semibold">Detailed Explanation / Formula / Solution</label>
+                        <textarea class="form-control" id="explanation" name="explanation" rows="3" placeholder="Provide step-by-step logic to help students understand after test completion...">{% if question %}{{ question.explanation }}{% endif %}</textarea>
+                        <div class="form-text small">This explanation will be presented to the student on their result report.</div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{{ url_for('admin.questions') }}" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary-custom px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Save Question
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.getElementById('category_id');
+    const topicSelect = document.getElementById('topic_id');
+
+    function filterTopics() {
+        const selectedCat = categorySelect.value;
+        const currentTopic = topicSelect.value;
+        let matchFound = false;
+
+        for (let i = 0; i < topicSelect.options.length; i++) {
+            const opt = topicSelect.options[i];
+            if (!opt.value) continue; // skip placeholder
+            const optCat = opt.getAttribute('data-category');
+
+            if (!selectedCat || optCat === selectedCat) {
+                opt.style.display = '';
+                opt.disabled = false;
+                if (opt.value === currentTopic) {
+                    matchFound = true;
+                }
+            } else {
+                opt.style.display = 'none';
+                opt.disabled = true;
+            }
+        }
+
+        // If the previously selected topic doesn't match the new category, select first available topic
+        if (!matchFound && selectedCat) {
+            let firstAvail = '';
+            for (let i = 0; i < topicSelect.options.length; i++) {
+                const opt = topicSelect.options[i];
+                if (opt.value && opt.getAttribute('data-category') === selectedCat) {
+                    firstAvail = opt.value;
+                    break;
+                }
+            }
+            topicSelect.value = firstAvail;
+        }
+    }
+
+    if (categorySelect && topicSelect) {
+        categorySelect.addEventListener('change', filterTopics);
+        if (categorySelect.value) {
+            filterTopics();
+        }
+    }
+});
+</script>
+{% endblock %}

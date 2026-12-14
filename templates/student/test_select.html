@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Select Assessment Test - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-10">
+            <!-- Header Banner -->
+            <div class="text-center mb-4">
+                <span class="badge bg-primary-subtle text-primary fw-bold text-uppercase px-3 py-2 rounded-pill mb-2">
+                    <i class="bi bi-patch-check-fill me-1"></i> Assessment Center
+                </span>
+                <h2 class="fw-bold">Choose an Assessment Test</h2>
+                <p class="text-muted">Select a full category test or target a specific topic to begin your timed assessment</p>
+            </div>
+
+            <!-- Test Instructions Box -->
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-info-circle-fill me-2"></i> Assessment Rules &amp; Guidelines
+                </h5>
+                <div class="row g-3 small text-muted">
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100">
+                            <i class="bi bi-question-circle text-primary fs-4 d-block mb-1"></i>
+                            <strong class="d-block">10 Questions</strong>Multiple Choice
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100">
+                            <i class="bi bi-clock-history text-warning fs-4 d-block mb-1"></i>
+                            <strong class="d-block">10 Minutes</strong>60s per Question
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100">
+                            <i class="bi bi-check-circle text-success fs-4 d-block mb-1"></i>
+                            <strong class="d-block">No Negative Marks</strong>Attempt all questions
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center h-100">
+                            <i class="bi bi-shield-check text-info fs-4 d-block mb-1"></i>
+                            <strong class="d-block">Auto Evaluation</strong>Instant feedback &amp; review
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Cards with Topics -->
+            <div class="d-flex flex-column gap-4">
+                {% for cat in categories %}
+                <div class="card-modern p-4" id="cat-{{ cat.id }}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 border-bottom mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box bg-primary bg-opacity-10 text-primary p-3 rounded-3 fs-3">
+                                <i class="bi {{ cat.icon }}"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-1">{{ cat.name }} Assessment</h4>
+                                <p class="text-muted small mb-0">{{ cat.description }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 mt-sm-0">
+                            <a href="{{ url_for('student.start_test', category_id=cat.id) }}" class="btn btn-primary-custom">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Start Comprehensive Test
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Topic list (only topics with active questions) -->
+                    <h6 class="fw-bold text-muted small text-uppercase mb-3">Or Practice Specific Topic:</h6>
+                    {% set active_topics = topics_by_category.get(cat.id, []) | selectattr('question_count', 'gt', 0) | list %}
+                    <div class="row g-3">
+                        {% if active_topics %}
+                            {% for top in active_topics %}
+                            <div class="col-md-6">
+                                <div class="topic-select-card border rounded-3 p-3 d-flex justify-content-between align-items-center gap-2 h-100">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ top.name }}</h6>
+                                        <p class="text-muted small mb-0">{{ top.question_count }} Questions available</p>
+                                    </div>
+                                    <a href="{{ url_for('student.start_test', category_id=cat.id, topic_id=top.id) }}" class="btn btn-sm btn-outline-primary-custom flex-shrink-0">
+                                        Practice Topic <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted small mb-0">No active topics with questions available yet for this category.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

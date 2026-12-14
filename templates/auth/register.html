@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Smart Placement System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card-modern auth-card p-4 p-md-5 shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3 rounded-circle" style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Student Registration</h3>
+                    <p class="text-muted small mb-0">Create your student account to take placement practice tests</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold small text-uppercase text-muted">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0" id="name" name="name" value="{{ name or '' }}" placeholder="e.g. Rahul Sharma" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold small text-uppercase text-muted">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" class="form-control border-start-0" id="email" name="email" value="{{ email or '' }}" placeholder="rahul@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold small text-uppercase text-muted">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-key text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+                            <button class="btn btn-outline-secondary border-start-0 btn-toggle-password" type="button" data-target="password" aria-label="Show password" style="border-color: var(--input-border);">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text small">Must be at least 6 characters long.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label fw-semibold small text-uppercase text-muted">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-check2-circle text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0" id="confirm_password" name="confirm_password" placeholder="Re-enter password" minlength="6" required>
+                            <button class="btn btn-outline-secondary border-start-0 btn-toggle-password" type="button" data-target="confirm_password" aria-label="Show confirm password" style="border-color: var(--input-border);">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 mb-3">
+                        <i class="bi bi-check-circle-fill me-1"></i> Complete Registration
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="text-muted small mb-0">
+                        Already have an account? 
+                        <a href="{{ url_for('auth.login') }}" class="text-primary fw-semibold text-decoration-none">Sign In Here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

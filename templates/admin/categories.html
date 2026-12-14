@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Categories & Topics - Admin{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="section-kicker d-block mb-1">Syllabus Structure</span>
+            <h2 class="fw-bold mb-1">Categories &amp; Topics</h2>
+            <p class="text-muted small mb-0">Organize assessment modules and syllabus topics</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addTopicModal">
+                <i class="bi bi-plus-circle me-1"></i> Add New Topic
+            </button>
+            <button class="btn btn-outline-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="bi bi-folder-plus me-1"></i> Add Category
+            </button>
+        </div>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="row g-3 mb-5">
+        {% for cat in categories %}
+        <div class="col-md-4">
+            <div class="card-modern p-4 h-100">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary p-3 rounded-3 me-3 fs-3">
+                        <i class="bi {{ cat.icon }}"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ cat.name }}</h5>
+                        <span class="badge bg-light text-secondary border">{{ cat.topic_count }} Topics &bull; {{ cat.question_count }} Questions</span>
+                    </div>
+                </div>
+                <p class="text-muted small mb-0">{{ cat.description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Topics Table -->
+    <div class="card-modern p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-tags-fill text-primary me-2"></i> All Configured Topics</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Category</th>
+                        <th>Topic Name</th>
+                        <th>Description / Syllabus</th>
+                        <th class="text-center">Questions</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for top in topics %}
+                    <tr>
+                        <td class="text-muted small">{{ top.id }}</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ top.category_name }}</span>
+                        </td>
+                        <td class="fw-semibold">{{ top.name }}</td>
+                        <td class="text-muted small">{{ top.description or 'Standard syllabus topic' }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">{{ top.question_count }} Questions</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary btn-edit-topic"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editTopicModal"
+                                        data-topic-id="{{ top.id }}"
+                                        data-topic-name="{{ top.name }}"
+                                        data-topic-desc="{{ top.description or '' }}">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </button>
+                                <a href="{{ url_for('admin.questions', category_id=top.category_id, topic_id=top.id) }}" class="btn btn-sm btn-outline-primary">
+                                    View Questions <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Topic Modal -->
+<div class="modal fade" id="addTopicModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{{ url_for('admin.categories') }}">
+                <input type="hidden" name="action_type" value="add_topic">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-primary me-2"></i> Add New Topic</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Parent Category</label>
+                        <select name="category_id" class="form-select" required>
+                            {% for c in categories %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Topic Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Probability & Statistics" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief outline of syllabus covered in this topic..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom btn-sm px-3">Create Topic</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{{ url_for('admin.categories') }}">
+                <input type="hidden" name="action_type" value="add_category">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-folder-plus text-primary me-2"></i> Add New Category</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Verbal Ability" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Icon Class (Bootstrap Icons)</label>
+                        <input type="text" name="icon" class="form-control" value="bi-journal-code" placeholder="e.g. bi-chat-quote">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Overview of category purpose..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom btn-sm px-3">Create Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Edit Topic Modal -->
+<div class="modal fade" id="editTopicModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <form method="POST" action="{{ url_for('admin.categories') }}">
+                <input type="hidden" name="action_type" value="edit_topic">
+                <input type="hidden" name="topic_id" id="edit-topic-id">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-primary me-2"></i> Edit Topic</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Topic Name</label>
+                        <input type="text" name="name" id="edit-topic-name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" id="edit-topic-desc" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom btn-sm px-3">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.btn-edit-topic').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.getElementById('edit-topic-id').value = this.dataset.topicId || '';
+            document.getElementById('edit-topic-name').value = this.dataset.topicName || '';
+            document.getElementById('edit-topic-desc').value = this.dataset.topicDesc || '';
+        });
+    });
+});
+</script>
+{% endblock %}

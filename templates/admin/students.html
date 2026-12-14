@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Registered Students - Admin{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <span class="section-kicker d-block mb-1">User Directory</span>
+            <h2 class="fw-bold mb-1">Registered Students</h2>
+            <p class="text-muted small mb-0">Track registered student candidate profiles and their performance activity</p>
+        </div>
+        <span class="badge bg-primary fs-6 px-3 py-2">{{ students|length }} Students Registered</span>
+    </div>
+
+    <div class="card-modern p-4">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>Email Address</th>
+                        <th>Joined On</th>
+                        <th class="text-center">Tests Taken</th>
+                        <th class="text-center">Average Score</th>
+                        <th class="text-center">Best Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td class="text-muted small">{{ s.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-primary text-white rounded-circle p-2 small fw-bold" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                    {{ s.name[:1] }}
+                                </div>
+                                <span class="fw-bold text-dark">{{ s.name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <code>{{ s.email }}</code>
+                        </td>
+                        <td class="text-muted small">{{ s.created_at }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">{{ s.tests_taken }} Tests</span>
+                        </td>
+                        <td class="text-center">
+                            {% if s.avg_score is not none %}
+                                <span class="fw-bold {% if s.avg_score >= 75 %}text-success{% elif s.avg_score >= 50 %}text-warning-emphasis{% else %}text-danger{% endif %}">
+                                    {{ s.avg_score }}%
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if s.best_score is not none %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    {{ s.best_score }}%
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-people fs-1 d-block mb-3 text-secondary"></i>
+            <h5>No registered students yet</h5>
+            <p class="small text-muted mb-0">Registered students will show up here once they create accounts.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
