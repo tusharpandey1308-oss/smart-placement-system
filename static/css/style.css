@@ -1124,3 +1124,20 @@ main {
         font-size: 1.75rem;
     }
 }
+
+@media (max-width: 600px) {
+  .credential-row, .credential-item, [class*="credential"] {
+    flex-wrap: wrap !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .credential-row *, .credential-item *, [class*="credential"] * {
+    max-width: 100% !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  body, .container, .card, main, section {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
