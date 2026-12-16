@@ -182,6 +182,28 @@
     </div>
     {% endif %}
 
+    <!-- Recent Score Trend Chart (when 2+ attempts exist) -->
+    {% if recent_attempts and recent_attempts|length >= 2 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-modern p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>Recent Score Trend</h5>
+                        <p class="text-muted small mb-0">Progression across your latest {{ recent_attempts|length }} assessments</p>
+                    </div>
+                    <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle font-mono">
+                        Last {{ recent_attempts|length }} tests
+                    </span>
+                </div>
+                <div style="height: 200px; position: relative;">
+                    <canvas id="dashboardTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Recent Attempts Section -->
     <div class="row">
         <div class="col-12">
@@ -263,4 +285,102 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if recent_attempts and recent_attempts|length >= 2 %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctxTrend = document.getElementById('dashboardTrendChart');
+    if (!ctxTrend) return;
+
+    const ordered = [
+        {% for r in recent_attempts|reverse %}
+        {
+            label: {{ (r.topic_name or r.category_name) | tojson }},
+            category: {{ r.category_name | tojson }},
+            score: {{ r.score_percentage }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    function getTrendThemeColors(theme) {
+        const isDark = theme === 'dark';
+        return {
+            textColor: isDark ? '#94a3b8' : '#52525b',
+            gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(9, 9, 11, 0.06)',
+            lineColor: isDark ? '#3b82f6' : '#2563eb',
+            fillColor: isDark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(37, 99, 235, 0.10)',
+            pointBorder: isDark ? '#111827' : '#ffffff'
+        };
+    }
+
+    let colors = getTrendThemeColors(document.documentElement.getAttribute('data-bs-theme') || 'light');
+
+    const trendChart = new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+            labels: ordered.map((item, idx) => `#${idx + 1} ${item.label}`),
+            datasets: [{
+                label: 'Score %',
+                data: ordered.map(item => item.score),
+                borderColor: colors.lineColor,
+                backgroundColor: colors.fillColor,
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2.5,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: ordered.map(item => item.score < 50 ? '#ef4444' : (item.score < 75 ? '#f59e0b' : '#10b981')),
+                pointBorderColor: colors.pointBorder,
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        color: colors.textColor,
+                        stepSize: 25,
+                        font: { family: "'JetBrains Mono', monospace", size: 11 },
+                        callback: function (value) { return value + '%'; }
+                    },
+                    grid: { color: colors.gridColor }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function (ctx) {
+                            const item = ordered[ctx.dataIndex];
+                            return ` ${item.category} (${item.label}): ${ctx.parsed.y}%`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    window.addEventListener('themeChanged', function (e) {
+        const nextColors = getTrendThemeColors(e.detail ? e.detail.theme : 'light');
+        trendChart.data.datasets[0].borderColor = nextColors.lineColor;
+        trendChart.data.datasets[0].backgroundColor = nextColors.fillColor;
+        trendChart.data.datasets[0].pointBorderColor = nextColors.pointBorder;
+        trendChart.options.scales.x.ticks.color = nextColors.textColor;
+        trendChart.options.scales.y.ticks.color = nextColors.textColor;
+        trendChart.options.scales.y.grid.color = nextColors.gridColor;
+        trendChart.update();
+    });
+});
+</script>
+{% endif %}
 {% endblock %}

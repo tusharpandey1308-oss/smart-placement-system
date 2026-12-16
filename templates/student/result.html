@@ -116,8 +116,11 @@
                 <!-- Accuracy Chart -->
                 <div class="col-md-5">
                     <div class="card-modern p-4 h-100">
-                        <h6 class="fw-bold mb-3 text-center">Score Accuracy Breakdown</h6>
-                        <div style="height: 220px; position: relative;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Score Accuracy</h6>
+                            <span class="badge rounded-pill bg-light text-muted border font-mono">{{ result.correct_answers }}/{{ result.total_questions }}</span>
+                        </div>
+                        <div style="height: 230px; position: relative;">
                             <canvas id="accuracyChart"></canvas>
                         </div>
                     </div>
@@ -126,8 +129,15 @@
                 <!-- Topic-wise Performance Chart -->
                 <div class="col-md-7">
                     <div class="card-modern p-4 h-100">
-                        <h6 class="fw-bold mb-3">Topic-Wise Performance Comparison</h6>
-                        <div style="height: 220px; position: relative;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h6 class="fw-bold mb-0">Topic-Wise Performance</h6>
+                            <div class="d-flex align-items-center gap-2" style="font-size: 0.72rem;">
+                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">&ge;75%</span>
+                                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">50–74%</span>
+                                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">&lt;50%</span>
+                            </div>
+                        </div>
+                        <div style="height: 230px; position: relative;">
                             <canvas id="topicChart"></canvas>
                         </div>
                     </div>
@@ -295,8 +305,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const isDark = theme === 'dark';
         return {
             textColor: isDark ? '#cbd5e1' : '#475569',
-            gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-            unattemptedColor: isDark ? '#475569' : '#cbd5e1'
+            gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.06)',
+            surfaceColor: isDark ? '#111827' : '#ffffff',
+            unattemptedColor: isDark ? '#334155' : '#e4e4e7'
         };
     }
 
@@ -307,6 +318,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let accuracyChart = null;
     const ctxAccuracy = document.getElementById('accuracyChart');
     if (ctxAccuracy) {
+        const totalQ = {{ result.total_questions or 1 }};
         accuracyChart = new Chart(ctxAccuracy, {
             type: 'doughnut',
             data: {
@@ -314,19 +326,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     data: [{{ result.correct_answers }}, {{ result.incorrect_answers }}, {{ result.unattempted }}],
                     backgroundColor: ['#10b981', '#ef4444', themeColors.unattemptedColor],
-                    borderWidth: 0
+                    borderColor: themeColors.surfaceColor,
+                    borderWidth: 3,
+                    hoverOffset: 4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                cutout: '70%',
                 plugins: {
                     legend: {
                         position: 'bottom',
                         labels: {
-                            boxWidth: 12,
-                            font: { size: 11 },
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            padding: 16,
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '600' },
                             color: themeColors.textColor
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                const val = ctx.parsed || 0;
+                                const pct = Math.round((val / totalQ) * 100);
+                                return ` ${ctx.label}: ${val} (${pct}%)`;
+                            }
                         }
                     }
                 }
@@ -340,6 +367,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ctxTopic) {
         const topicLabels = {{ topic_analysis | map(attribute='topic_name') | list | tojson }};
         const topicScores = {{ topic_analysis | map(attribute='percentage') | list | tojson }};
+        const topicCorrect = {{ topic_analysis | map(attribute='correct') | list | tojson }};
+        const topicTotal = {{ topic_analysis | map(attribute='total') | list | tojson }};
         const bgColors = topicScores.map(score => score < 50 ? '#ef4444' : (score < 75 ? '#f59e0b' : '#10b981'));
 
         topicChart = new Chart(ctxTopic, {
@@ -350,7 +379,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     label: 'Score %',
                     data: topicScores,
                     backgroundColor: bgColors,
-                    borderRadius: 6
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    maxBarThickness: 40
                 }]
             },
             options: {
@@ -358,21 +389,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 scales: {
                     x: {
-                        ticks: { color: themeColors.textColor },
-                        grid: { color: themeColors.gridColor }
+                        ticks: {
+                            color: themeColors.textColor,
+                            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                        },
+                        grid: { display: false }
                     },
                     y: {
                         beginAtZero: true,
                         max: 100,
+                        border: { dash: [4, 4] },
                         ticks: {
                             color: themeColors.textColor,
+                            stepSize: 25,
+                            font: { family: "'JetBrains Mono', monospace", size: 11 },
                             callback: function(value) { return value + '%'; }
                         },
                         grid: { color: themeColors.gridColor }
                     }
                 },
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                const idx = ctx.dataIndex;
+                                return ` Score: ${ctx.parsed.y}% (${topicCorrect[idx]}/${topicTotal[idx]} correct)`;
+                            }
+                        }
+                    }
                 }
             }
         });
@@ -385,6 +430,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (accuracyChart) {
             accuracyChart.data.datasets[0].backgroundColor[2] = colors.unattemptedColor;
+            accuracyChart.data.datasets[0].borderColor = colors.surfaceColor;
             if (accuracyChart.options.plugins && accuracyChart.options.plugins.legend) {
                 accuracyChart.options.plugins.legend.labels.color = colors.textColor;
             }
@@ -395,7 +441,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (topicChart.options.scales) {
                 if (topicChart.options.scales.x) {
                     topicChart.options.scales.x.ticks.color = colors.textColor;
-                    topicChart.options.scales.x.grid.color = colors.gridColor;
                 }
                 if (topicChart.options.scales.y) {
                     topicChart.options.scales.y.ticks.color = colors.textColor;

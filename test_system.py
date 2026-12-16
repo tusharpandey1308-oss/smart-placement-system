@@ -444,7 +444,10 @@ class SmartPlacementSystemTestCase(unittest.TestCase):
         self.assertIn(b'localStorage.getItem(\'smartplacement_theme\')', res.data)
         self.assertIn(b'hero-ambient', res.data)
         self.assertIn(b'bento-grid', res.data)
-        self.assertIn(b'demo-bar', res.data)
+        self.assertIn(b'overview-bar', res.data)
+        self.assertNotIn(b'Demo Credentials', res.data)
+        self.assertNotIn(b'student123', res.data)
+        self.assertNotIn(b'admin123', res.data)
 
         with open('static/css/style.css', 'r', encoding='utf-8') as f:
             css = f.read()

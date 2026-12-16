@@ -340,8 +340,10 @@ main {
 .cred-pill {
     display: inline-flex;
     align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 0.45rem;
-    padding: 0.3rem 0.65rem;
+    padding: 0.35rem 0.7rem;
     border-radius: 8px;
     background: var(--surface-subtle);
     border: 1px solid var(--border);
